@@ -1,0 +1,103 @@
+{
+  "name": "Daily High-Salary AI & Remote Jobs Alert (Multi-Source Jobs API)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 24
+            }
+          ]
+        }
+      },
+      "id": "schedule-trigger",
+      "name": "Daily Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://multi-source-public-jobs-aggregator-api.p.rapidapi.com/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-rapidapi-key",
+              "value": "YOUR_RAPIDAPI_KEY"
+            },
+            {
+              "name": "x-rapidapi-host",
+              "value": "multi-source-public-jobs-aggregator-api.p.rapidapi.com"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"query\": \"AI engineer\",\n  \"companyPreset\": \"top_tech\",\n  \"remoteOnly\": false,\n  \"minSalary\": 120000,\n  \"postedWithinDays\": 3,\n  \"deduplicate\": true,\n  \"sortBy\": \"salary_desc\",\n  \"limit\": 20\n}",
+        "options": {}
+      },
+      "id": "fetch-jobs",
+      "name": "Fetch Multi-Source Jobs (RapidAPI)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [500, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const jobs = $input.all().map(i => i.json);\nconst lines = jobs.slice(0, 10).map((j, idx) => {\n  const sal = j.salaryText ? ` | ${j.salaryText}` : '';\n  const skills = Array.isArray(j.skills) && j.skills.length ? ` [${j.skills.slice(0,4).join(', ')}]` : '';\n  return `${idx + 1}. *${j.title}* — ${j.company} (${j.location}${sal})${skills}\\n${j.applyUrl}`;\n});\nreturn [{ json: { count: jobs.length, digest: lines.join('\\n\\n') } }];"
+      },
+      "id": "format-digest",
+      "name": "Format Job Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [760, 300]
+    }
+  ],
+  "connections": {
+    "Daily Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Fetch Multi-Source Jobs (RapidAPI)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Multi-Source Jobs (RapidAPI)": {
+      "main": [
+        [
+          {
+            "node": "Format Job Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": [
+    {
+      "name": "jobs"
+    },
+    {
+      "name": "ai"
+    },
+    {
+      "name": "rapidapi"
+    }
+  ]
+}
