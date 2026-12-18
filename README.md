@@ -50,6 +50,13 @@ Found 10 deduplicated jobs:
 - `postedAfter`: ISO 8601 timestamp for incremental daily polling (fetch only new jobs)
 - `outputMode`: `"jobs"` (listings), `"stats"` (market summary with avg USD salary & top skills), or `"sources"`
 
+## Additional Endpoints (v1.2 Snapshot-Backed, ~1–3s Response)
+
+- `POST /run-sync-get-dataset-items` — Search & aggregate jobs with custom filters
+- `GET /run-sync-get-dataset-items?limit=20` — Fetch the latest deduplicated default feed (isolated per call)
+- `GET /run-sync` — Get full-market analytics (`avgAnnualSalaryUsd`, `remoteRatio`, `topSkills`, `topCompanies`, `bySource`)
+- `POST /run-sync` — Run full-market analytics on any filtered segment (e.g. `{"companyPreset": "top_tech", "query": "AI"}`)
+
 ---
 
 ## Links
